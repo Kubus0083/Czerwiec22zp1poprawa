@@ -1,5 +1,6 @@
 package com.example.czerwiec22zp1;
 
+import android.content.Context;
 import android.content.SharedPreferences;
 import android.os.Bundle;
 import android.widget.Button;
@@ -12,11 +13,6 @@ import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
 
-/**
- * Główna aktywność aplikacji "Domek w górach".
- * Aplikacja obsługuje licznik polubień z możliwością dodawania, usuwania,
- * zapisywania stanu oraz resetowania.
- */
 public class MainActivity extends AppCompatActivity {
 
     private static final String PREFS_NAME = "DomekPrefs";
@@ -47,9 +43,6 @@ public class MainActivity extends AppCompatActivity {
         ustawSluchaczeZdarzen();
     }
 
-    /**
-     * Inicjalizuje referencje do elementów interfejsu użytkownika.
-     */
     private void inicjalizujWidoki() {
         textViewPolubienia = findViewById(R.id.textViewPolubienia);
         buttonPolub = findViewById(R.id.buttonPolub);
@@ -57,32 +50,22 @@ public class MainActivity extends AppCompatActivity {
         buttonZapisz = findViewById(R.id.buttonZapisz);
     }
 
-    /**
-     * Ustawia słuchacze zdarzeń dla przycisków.
-     */
     private void ustawSluchaczeZdarzen() {
         buttonPolub.setOnClickListener(v -> dodajPolubienie());
         buttonUsun.setOnClickListener(v -> usunPolubienie());
         buttonZapisz.setOnClickListener(v -> zapiszStan());
 
-        // Dodatkowa funkcjonalność: Długie przyciśnięcie "USUŃ" resetuje licznik do 0
         buttonUsun.setOnLongClickListener(v -> {
             resetujLicznik();
             return true;
         });
     }
 
-    /**
-     * Inkrementuje licznik polubień i aktualizuje widok.
-     */
     private void dodajPolubienie() {
         polubieniaLicznik++;
         odswiezLicznik();
     }
 
-    /**
-     * Dekrementuje licznik polubień (nie mniej niż 0) i aktualizuje widok.
-     */
     private void usunPolubienie() {
         if (polubieniaLicznik > 0) {
             polubieniaLicznik--;
@@ -92,28 +75,19 @@ public class MainActivity extends AppCompatActivity {
         }
     }
 
-    /**
-     * Dodatkowa funkcjonalność: Resetuje licznik do 0 z powiadomieniem Toast.
-     */
     private void resetujLicznik() {
         polubieniaLicznik = 0;
         odswiezLicznik();
         Toast.makeText(this, "Licznik polubień został zresetowany do 0", Toast.LENGTH_SHORT).show();
     }
 
-    /**
-     * Aktualizuje tekst wyświetlający liczbę polubień.
-     */
     private void odswiezLicznik() {
         String tekst = getString(R.string.likes_count_format, polubieniaLicznik);
         textViewPolubienia.setText(tekst);
     }
 
-    /**
-     * Dodatkowa funkcjonalność: Zapisuje stan polubień w SharedPreferences.
-     */
     private void zapiszStan() {
-        SharedPreferences preferences = getSharedPreferences(PREFS_NAME, MODE_PRIVATE);
+        SharedPreferences preferences = getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
         SharedPreferences.Editor editor = preferences.edit();
         editor.putInt(KEY_LIKES, polubieniaLicznik);
         editor.apply();
@@ -122,11 +96,8 @@ public class MainActivity extends AppCompatActivity {
         Toast.makeText(this, komunikat, Toast.LENGTH_SHORT).show();
     }
 
-    /**
-     * Dodatkowa funkcjonalność: Wczytuje zapisaną liczbę polubień z SharedPreferences.
-     */
     private void wczytajZapisanyStan() {
-        SharedPreferences preferences = getSharedPreferences(PREFS_NAME, MODE_PRIVATE);
+        SharedPreferences preferences = getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
         polubieniaLicznik = preferences.getInt(KEY_LIKES, 0);
     }
 }
