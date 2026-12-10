@@ -1,0 +1,13 @@
+<resources>
+    <string name="app_name">Domek w górach</string>
+    <string name="title_domek">Domek w górach</string>
+    <string name="btn_polub">POLUB</string>
+    <string name="btn_usun">USUŃ</string>
+    <string name="btn_zapisz">ZAPISZ</string>
+    <string name="likes_default">0 polubień</string>
+    <string name="likes_count_format">%d polubień</string>
+    <string name="desc_title">Opis</string>
+    <string name="desc_content">Odwiedź komfortowy domek w Sudetach, blisko do szlaków turystycznych</string>
+    <string name="toast_saved">Zapisano stan polubień: %d</string>
+    <string name="toast_min_likes">Liczba polubień nie może być niższa niż 0</string>
+</resources>
