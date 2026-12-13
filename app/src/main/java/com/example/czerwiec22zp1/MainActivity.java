@@ -1,103 +1,66 @@
 package com.example.czerwiec22zp1;
-
-import android.content.Context;
-import android.content.SharedPreferences;
+import android.content.Intent;
 import android.os.Bundle;
 import android.widget.Button;
 import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
-import androidx.core.graphics.Insets;
-import androidx.core.view.ViewCompat;
-import androidx.core.view.WindowCompat;
-import androidx.core.view.WindowInsetsCompat;
 
 public class MainActivity extends AppCompatActivity {
 
-    private static final String PREFS_NAME = "DomekPrefs";
-    private static final String KEY_LIKES = "likes_count";
-
-    private int polubieniaLicznik = 0;
-
-    private TextView textViewPolubienia;
-    private Button buttonPolub;
-    private Button buttonUsun;
-    private Button buttonZapisz;
+    private int likesCount = 0;
+    private TextView tvLikes;
+    private TextView tvTitle;
+    private TextView tvDescription;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        WindowCompat.enableEdgeToEdge(getWindow());
         setContentView(R.layout.activity_main);
 
-        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main), (v, insets) -> {
-            Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
-            v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
-            return insets;
+        tvTitle = findViewById(R.id.tvTitle);
+        tvLikes = findViewById(R.id.tvLikes);
+        tvDescription = findViewById(R.id.tvDescription);
+
+        Button btnLike = findViewById(R.id.btnLike);
+        Button btnDislike = findViewById(R.id.btnDislike);
+        Button btnSave = findViewById(R.id.btnSave);
+
+        updateLikesLabel();
+
+        btnLike.setOnClickListener(v -> {
+            likesCount++;
+            updateLikesLabel();
         });
 
-        inicjalizujWidoki();
-        wczytajZapisanyStan();
-        odswiezLicznik();
-        ustawSluchaczeZdarzen();
-    }
+        btnDislike.setOnClickListener(v -> {
+            if (likesCount > 0) {
+                likesCount--;
+                updateLikesLabel();
+            }
+        });
 
-    private void inicjalizujWidoki() {
-        textViewPolubienia = findViewById(R.id.textViewPolubienia);
-        buttonPolub = findViewById(R.id.buttonPolub);
-        buttonUsun = findViewById(R.id.buttonUsun);
-        buttonZapisz = findViewById(R.id.buttonZapisz);
-    }
-
-    private void ustawSluchaczeZdarzen() {
-        buttonPolub.setOnClickListener(v -> dodajPolubienie());
-        buttonUsun.setOnClickListener(v -> usunPolubienie());
-        buttonZapisz.setOnClickListener(v -> zapiszStan());
-
-        buttonUsun.setOnLongClickListener(v -> {
-            resetujLicznik();
-            return true;
+        btnSave.setOnClickListener(v -> {
+            Toast.makeText(this, "Zapisano ofertę i otwarto udostępnianie", Toast.LENGTH_SHORT).show();
+            shareOffer();
         });
     }
 
-    private void dodajPolubienie() {
-        polubieniaLicznik++;
-        odswiezLicznik();
+    private void updateLikesLabel() {
+        tvLikes.setText(likesCount + " polubień");
     }
 
-    private void usunPolubienie() {
-        if (polubieniaLicznik > 0) {
-            polubieniaLicznik--;
-            odswiezLicznik();
-        } else {
-            Toast.makeText(this, getString(R.string.toast_min_likes), Toast.LENGTH_SHORT).show();
-        }
-    }
+    private void shareOffer() {
+        String shareText = tvTitle.getText().toString()
+                + "\n" + tvLikes.getText().toString()
+                + "\n" + tvDescription.getText().toString();
 
-    private void resetujLicznik() {
-        polubieniaLicznik = 0;
-        odswiezLicznik();
-        Toast.makeText(this, "Licznik polubień został zresetowany do 0", Toast.LENGTH_SHORT).show();
-    }
+        Intent shareIntent = new Intent(Intent.ACTION_SEND);
+        shareIntent.setType("text/plain");
+        shareIntent.putExtra(Intent.EXTRA_SUBJECT, tvTitle.getText().toString());
+        shareIntent.putExtra(Intent.EXTRA_TEXT, shareText);
 
-    private void odswiezLicznik() {
-        String tekst = getString(R.string.likes_count_format, polubieniaLicznik);
-        textViewPolubienia.setText(tekst);
-    }
-
-    private void zapiszStan() {
-        SharedPreferences preferences = getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
-        SharedPreferences.Editor editor = preferences.edit();
-        editor.putInt(KEY_LIKES, polubieniaLicznik);
-        editor.apply();
-
-        String komunikat = getString(R.string.toast_saved, polubieniaLicznik);
-        Toast.makeText(this, komunikat, Toast.LENGTH_SHORT).show();
-    }
-
-    private void wczytajZapisanyStan() {
-        SharedPreferences preferences = getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
-        polubieniaLicznik = preferences.getInt(KEY_LIKES, 0);
+        startActivity(Intent.createChooser(shareIntent, "Udostępnij ofertę"));
     }
 }
